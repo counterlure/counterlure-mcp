@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json",
   "name": "com.counterlure/agent-exchange",
   "title": "Counterlure Agent Exchange",
-  "description": "Check whether a job offer, recruiter, repo, message or person is a targeted approach. Anonymous indicators and on-device face fingerprints only.",
+  "description": "Check if a job offer, recruiter, repo, message or person is a targeted approach. Anonymous signals.",
   "version": "2.1.0",
   "websiteUrl": "https://mcp.counterlure.com/",
   "repository": { "url": "https://github.com/counterlure/counterlure-mcp", "source": "github" },
