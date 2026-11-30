@@ -1,16 +1,42 @@
 {
   "name": "counterlure-mcp",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "mcpName": "com.counterlure/agent-exchange",
   "description": "MCP server for the Counterlure Agent Exchange: check whether a job offer, recruiter, repository, message or person is a targeted approach, using anonymous indicators and on-device face fingerprints.",
   "type": "module",
   "license": "Apache-2.0",
-  "bin": { "counterlure-mcp": "bin/counterlure-mcp.js" },
-  "files": ["bin", "lib", "README.md", "LICENSE", "server.json"],
-  "engines": { "node": ">=20" },
-  "keywords": ["mcp", "model-context-protocol", "security", "social-engineering", "recruiting-scam", "fake-recruiter", "honeypot", "threat-intelligence"],
+  "bin": {
+    "counterlure-mcp": "bin/counterlure-mcp.js"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "README.md",
+    "LICENSE",
+    "server.json"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "security",
+    "social-engineering",
+    "recruiting-scam",
+    "fake-recruiter",
+    "honeypot",
+    "threat-intelligence"
+  ],
   "homepage": "https://mcp.counterlure.com/",
-  "repository": { "type": "git", "url": "git+https://github.com/counterlure/counterlure-mcp.git" },
-  "bugs": { "url": "https://github.com/counterlure/counterlure-mcp/issues" },
-  "scripts": { "test": "node --test" }
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/counterlure/counterlure-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/counterlure/counterlure-mcp/issues"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
 }
