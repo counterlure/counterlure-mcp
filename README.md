@@ -29,6 +29,24 @@ claude mcp add --transport http counterlure-remote https://mcp.counterlure.com/m
 { "servers": { "counterlure": { "type": "stdio", "command": "npx", "args": ["-y", "counterlure-mcp"] } } }
 ```
 
+**Gemini CLI**
+```
+gemini mcp add --transport http counterlure https://mcp.counterlure.com/mcp
+```
+Or `"counterlure": { "httpUrl": "https://mcp.counterlure.com/mcp" }` under `mcpServers` in `~/.gemini/settings.json`.
+
+**OpenAI Codex** (CLI and IDE extension)
+```
+codex mcp add counterlure --url https://mcp.counterlure.com/mcp
+```
+Or `[mcp_servers.counterlure]` with `url = "https://mcp.counterlure.com/mcp"` in `~/.codex/config.toml`.
+
+**ChatGPT**: Plugins → **+** → **Add custom MCP server**, paste `https://mcp.counterlure.com/mcp`, no authentication. (Older layouts: Settings → Connectors → Advanced → Developer mode → Create.)
+
+**Claude.ai**: Customize → Connectors → **+** → **Add custom connector**, paste `https://mcp.counterlure.com/mcp`.
+
+**Mistral Le Chat**: Connectors → **Add Connector** → **Custom MCP Connector**, name `counterlure`, paste `https://mcp.counterlure.com/mcp`.
+
 Hosted only: `{ "url": "https://mcp.counterlure.com/mcp" }` in any client that takes a remote server.
 
 ## Tools
