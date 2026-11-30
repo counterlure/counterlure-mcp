@@ -1,0 +1,39 @@
+name: Bug
+description: A tool crashed, returned an error, or the server wouldn't connect.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Security problems go to overwatch@counterlure.com, not here. Don't paste names, emails, phone numbers, message text or photos.
+  - type: dropdown
+    id: transport
+    attributes:
+      label: How are you connecting?
+      options:
+        - Local package (npx counterlure-mcp)
+        - Remote server (https://mcp.counterlure.com/mcp)
+        - A2A endpoint
+    validations:
+      required: true
+  - type: input
+    id: client
+    attributes:
+      label: Client and version
+      placeholder: e.g. Claude Desktop 1.2, Cursor 0.50, Codex CLI
+  - type: input
+    id: tool
+    attributes:
+      label: Tool or method
+      placeholder: e.g. check_job_offer, tools/list
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Include the error text. Redact any personal data.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Package version (local only)
+      placeholder: npx counterlure-mcp --version

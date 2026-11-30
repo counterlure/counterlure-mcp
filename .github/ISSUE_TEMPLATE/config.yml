@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/counterlure/counterlure-mcp/blob/main/SECURITY.md
+    about: Report privately by email, not in a public issue.
+  - name: Report a scam privately
+    url: https://www.counterlure.com
+    about: To report a real contact or recruiter, use Counterlure itself, not a public issue.

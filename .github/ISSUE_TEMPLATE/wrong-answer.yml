@@ -1,0 +1,42 @@
+name: Wrong answer
+description: A lookup flagged something legitimate, or missed a known scam.
+labels: [wrong-answer]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share indicators only: a domain, profile URL, handle, wallet, package name, repo URL or file SHA-256.
+        Never post names, emails, phone numbers, message text, photos or face fingerprints here. This issue is public.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Which way was it wrong?
+      options:
+        - False alarm (flagged something legitimate)
+        - Missed (said no_known_signal for a known scam)
+    validations:
+      required: true
+  - type: input
+    id: tool
+    attributes:
+      label: Tool
+      placeholder: e.g. check_repo
+    validations:
+      required: true
+  - type: textarea
+    id: indicators
+    attributes:
+      label: Indicators checked
+      placeholder: github.com/example/interview-task
+    validations:
+      required: true
+  - type: textarea
+    id: answer
+    attributes:
+      label: What the tool returned
+      description: The caution level and the reasons it gave.
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Why you think it's wrong
+      description: Public sources only, e.g. a vendor write-up or an official company domain.
