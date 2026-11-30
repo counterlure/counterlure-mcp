@@ -49,6 +49,10 @@ Or `[mcp_servers.counterlure]` with `url = "https://mcp.counterlure.com/mcp"` in
 
 Hosted only: `{ "url": "https://mcp.counterlure.com/mcp" }` in any client that takes a remote server.
 
+## Agent safety rules
+
+Want your agent to check before it runs a recruiter's take-home repo? [rules/](rules/) has drop-in rules for Claude Code, Cursor, Windsurf, Copilot and AGENTS.md.
+
 ## Tools
 
 | Tool | What it does |
