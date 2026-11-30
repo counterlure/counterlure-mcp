@@ -9,7 +9,7 @@ Two ways to connect:
 | | Where it runs | Extra |
 |---|---|---|
 | **Hosted** `https://mcp.counterlure.com/mcp` | Counterlure's edge | nothing to install |
-| **Local** `npx -y counterlure-mcp` | your machine (stdio) | `fingerprint_image` reads photo files locally; an anonymous install key with proof of work |
+| **Local** `npx -y counterlure-mcp` | your machine (stdio) | `fingerprint_image` reads photo files locally; `inspect_local_repo` reads repo folders offline; an anonymous install key with proof of work |
 
 ## Add it
 
@@ -51,7 +51,7 @@ Hosted only: `{ "url": "https://mcp.counterlure.com/mcp" }` in any client that t
 
 ## Agent safety rules
 
-Want your agent to check before it runs a recruiter's take-home repo? [rules/](rules/) has drop-in rules for Claude Code, Cursor, Windsurf, Copilot and AGENTS.md.
+Want your agent to check before it runs a recruiter's take-home repo? [rules/](https://github.com/counterlure/counterlure-mcp/tree/main/rules) has drop-in rules for Claude Code, Cursor, Windsurf, Copilot and AGENTS.md.
 
 ## Tools
 
@@ -63,6 +63,7 @@ Want your agent to check before it runs a recruiter's take-home repo? [rules/](r
 | `withdraw_report` | Take a share back by its receipt. |
 | `get_rubric` | The warning-sign rubric: feature ids to evaluate on your side. |
 | `fingerprint_image` (local only) | A photo file → face fingerprints, computed on this machine by the [counterlure CLI](https://www.npmjs.com/package/counterlure-cli). |
+| `inspect_local_repo` (local only) | A repository folder on disk → a do_not_run / review_first / no_known_traps verdict, read offline before anything is opened, installed or run. Nothing is executed or sent. |
 
 Resources: `counterlure://rubric/messages`, `counterlure://exchange/patterns`, `counterlure://exchange/iocs`.
 
