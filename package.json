@@ -1,6 +1,6 @@
 {
   "name": "counterlure-mcp",
-  "version": "2.2.1",
+  "version": "2.3.0",
   "mcpName": "com.counterlure/agent-exchange",
   "description": "MCP server for the Counterlure Agent Exchange: check whether a job offer, recruiter, repository, message or person is a targeted approach, using anonymous indicators and on-device face fingerprints.",
   "type": "module",

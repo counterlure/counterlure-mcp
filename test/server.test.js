@@ -115,11 +115,11 @@ test('unknown method and tool give JSON-RPC errors', async () => {
   assert.equal((await rpc('tools/call', { name: 'nope' })).error.code, -32602);
 });
 
-test('16 tools, and the six live ones are forwarded to the hosted server', async () => {
+test('18 tools, and the six live ones are forwarded to the hosted server', async () => {
   const list = await rpc('tools/list');
   const names = list.result.tools.map((t) => t.name);
-  assert.equal(names.length, 16);
-  assert.equal(new Set(names).size, 16);
+  assert.equal(names.length, 18);
+  assert.equal(new Set(names).size, 18);
   for (const n of LIVE_TOOLS.map((t) => t.name)) assert.ok(names.includes(n), n);
   const r = await rpc('tools/call', { name: 'check_cve_weaponization', arguments: { cve: 'CVE-2021-44228' } });
   assert.equal(r.result.content[0].text, 'live:check_cve_weaponization');

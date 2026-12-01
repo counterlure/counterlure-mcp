@@ -3,7 +3,7 @@
   "name": "com.counterlure/agent-exchange",
   "title": "Counterlure Agent Exchange",
   "description": "Check if a job offer, recruiter, repo, message or person is a targeted approach. Anonymous signals.",
-  "version": "2.2.1",
+  "version": "2.3.0",
   "websiteUrl": "https://mcp.counterlure.com/",
   "repository": { "url": "https://github.com/counterlure/counterlure-mcp", "source": "github" },
   "remotes": [
@@ -13,7 +13,7 @@
     {
       "registryType": "npm",
       "identifier": "counterlure-mcp",
-      "version": "2.2.1",
+      "version": "2.3.0",
       "transport": { "type": "stdio" }
     }
   ]

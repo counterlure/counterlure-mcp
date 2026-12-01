@@ -9,7 +9,7 @@ Two ways to connect:
 | | Where it runs | Extra |
 |---|---|---|
 | **Hosted** `https://mcp.counterlure.com/mcp` | Counterlure's edge | nothing to install |
-| **Local** `npx -y counterlure-mcp` | your machine (stdio) | `fingerprint_image` reads photo files locally; `inspect_local_repo` reads repo folders offline; an anonymous install key with proof of work |
+| **Local** `npx -y counterlure-mcp` | your machine (stdio) | `fingerprint_image` reads photo files locally; `inspect_local_repo` reads repo folders offline; `audit_local_mcp_config` reads your AI clients' MCP server lists; `scan_smuggled_pretext` reads message text locally; an anonymous install key with proof of work |
 
 ## Add it
 
@@ -63,13 +63,15 @@ Want your agent to check before it runs a recruiter's take-home repo? [rules/](h
 | `withdraw_report` | Take a share back by its receipt. |
 | `get_rubric` | The warning-sign rubric: feature ids to evaluate on your side. |
 | `fingerprint_image` (local only) | A photo file → face fingerprints, computed on this machine by the [counterlure CLI](https://www.npmjs.com/package/counterlure-cli). |
-| `inspect_local_repo` (local only) | A repository folder on disk → a do_not_run / review_first / no_known_traps verdict, read offline before anything is opened, installed or run. Nothing is executed or sent. |
+| `inspect_local_repo` (local only) | A repository folder on disk → a do_not_run / review_first / no_known_traps verdict, read offline before anything is opened, installed or run. Also reads the files that steer an agent (CLAUDE.md, AGENTS.md, .cursorrules, .windsurfrules, .mcp.json, .claude/settings.json, .zed/tasks.json), invisible Unicode Tag text, bidi characters and case-colliding paths (CVE-2024-32002). Nothing is executed or sent. |
+| `audit_local_mcp_config` (local only) | The MCP servers configured in Claude Desktop, Claude Code, Cursor, Windsurf, VS Code, Gemini CLI, Amazon Q and Zed on this machine, plus a project folder's own .mcp.json → servers launched by npx/uvx/pnpm dlx with no exact version, shell or inline-code launches, plaintext remotes, `@modelcontextprotocol` look-alike scopes, and repo-planted servers. Environment and header values are never read, only their names. `check_registry: true` looks package names up on npm for a single maintainer, a first publish under 14 days ago, a release in the last 3 days, no source repository, or an unregistered name. |
+| `scan_smuggled_pretext` (local only) | A message, post or profile text → invisible Unicode Tag text (decoded), bidi and zero-width characters, emoji variation-selector payloads, look-alike domains (punycode, mixed Latin/Cyrillic/Greek, one letter from LinkedIn, Zoom, Calendly, GitHub and others) and phrases matching the warning-sign rubric. Returns `suggested_features` to confirm and pass to `check_message`; the text itself is never sent. |
 
 Resources: `counterlure://rubric/messages`, `counterlure://exchange/patterns`, `counterlure://exchange/iocs`.
 
 ## What is sent, and what never is
 
-Only indicators leave the machine: a domain, a profile URL, a wallet, a package name, a hash of a file, rubric feature ids, and face fingerprints (128 numbers, not a photo). Names, emails, phone numbers, message text and photos are never sent. The tool schemas don't have fields for them, and the client code drops any field it doesn't know about.
+Only indicators leave the machine: a domain, a profile URL, a wallet, a package name, a hash of a file, rubric feature ids, and face fingerprints (128 numbers, not a photo). Names, emails, phone numbers, message text and photos are never sent. `scan_smuggled_pretext` exists so that an agent can turn message text into feature ids on this machine. The tool schemas don't have fields for them, and the client code drops any field it doesn't know about.
 
 A face fingerprint is made one of two ways:
 

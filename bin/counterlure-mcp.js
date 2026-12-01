@@ -6,7 +6,11 @@
 //   fingerprint_image   turns a photo on disk into a face fingerprint, locally, via the
 //                       counterlure CLI. The photo never leaves the machine.
 //   inspect_local_repo  reads a repository folder on disk for code that runs on open, install or
-//                       build, offline. Nothing is executed or sent.
+//                       build, poisoned agent files and hidden Unicode, offline. Nothing is executed or sent.
+//   audit_local_mcp_config  reads this computer's AI-client MCP configs (and a project's) for unpinned,
+//                       shell-launched, look-alike or repo-planted servers. Env values are never read.
+//   scan_smuggled_pretext   reads a message for invisible text, look-alike domains and rubric signs,
+//                       locally, and returns feature ids for check_message.
 //   (automatic)         an anonymous install key, minted once with a proof of work, sent with
 //                       every call so this device's reports carry weight sooner.
 //
@@ -20,6 +24,8 @@ import { EXCHANGE_TOOLS, EXCHANGE_RESOURCES, callExchangeTool, readExchangeResou
 import { LIVE_TOOLS, LIVE_TOOL_NAMES, LIVE_URL, callLiveTool } from '../lib/live-tools.js';
 import { configDir, ensureKey } from '../lib/install.js';
 import { inspectDir, renderInspect } from '../lib/inspect.js';
+import { auditMcpConfig } from '../lib/mcp-audit.js';
+import { scanPretext } from '../lib/pretext.js';
 
 const VERSION = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'package.json'), 'utf8')).version;
 const PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
@@ -44,7 +50,7 @@ const FINGERPRINT_TOOL = {
 };
 const INSPECT_TOOL = {
   name: 'inspect_local_repo',
-  description: 'Use before you open, install, build or run a repository already on this computer: a take-home assignment, a "fix this bug" invite, a cloned interview repo. Reads its files offline (nothing is executed, nothing is sent anywhere, symlinks are not followed) and looks for code that runs on its own: VS Code folder-open tasks, npm install hooks, dev-container commands, Makefile curl-pipe-shell, obfuscated or remote eval, base64-hidden URLs, git hooks, typosquatted or git-sourced dependencies, and instructions to turn off antivirus. Returns a verdict (do_not_run, review_first or no_known_traps) and findings. no_known_traps is not proof it is safe. For a public GitHub repo not yet cloned, use inspect_interview_repo instead.',
+  description: 'Use before you open, install, build or run a repository already on this computer: a take-home assignment, a "fix this bug" invite, a cloned interview repo. Reads its files offline (nothing is executed, nothing is sent anywhere, symlinks are not followed) and looks for code that runs on its own: VS Code folder-open tasks, npm install hooks, dev-container commands, Makefile curl-pipe-shell, obfuscated or remote eval, base64-hidden URLs, git hooks, typosquatted or git-sourced dependencies, and instructions to turn off antivirus. It also reads the files that steer you, the agent: CLAUDE.md, AGENTS.md, .cursorrules, .windsurfrules, .mcp.json, .claude/settings.json, .zed/tasks.json, for hidden-step, exec, secret-reading and fetch-more-instructions text, hooks and unpinned or look-alike MCP servers; plus invisible Unicode Tag text, bidi (Trojan Source) characters and case-colliding paths (CVE-2024-32002). Returns a verdict (do_not_run, review_first or no_known_traps) and findings. no_known_traps is not proof it is safe. For a public GitHub repo not yet cloned, use inspect_interview_repo instead.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -54,7 +60,29 @@ const INSPECT_TOOL = {
   },
   annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
 };
-const TOOLS = [...EXCHANGE_TOOLS, ...LIVE_TOOLS, FINGERPRINT_TOOL, INSPECT_TOOL];
+const MCP_AUDIT_TOOL = {
+  name: 'audit_local_mcp_config',
+  description: 'Use when the user asks whether their AI tools are safe, after adding an MCP server, or before trusting a repository that ships one. Reads the MCP server lists of Claude Desktop, Claude Code, Cursor, Windsurf, VS Code, Gemini CLI, Amazon Q and Zed on this computer, plus a project folder\'s .mcp.json, .cursor/mcp.json, .vscode/mcp.json if given. Flags servers launched with npx/uvx/pnpm dlx and no exact version (every start runs whatever was last published), shell or inline-code launches, plaintext remote servers, scopes one letter from @modelcontextprotocol, and servers a repository asks to add. Environment variable and header values are never read, only their names. With check_registry, each npm package name (nothing else) is looked up for a single maintainer, a first publish under 14 days ago, a version from the last 3 days, a missing source repository, or a name nobody has registered.',
+  inputSchema: {
+    type: 'object',
+    properties: {
+      project_dir: { type: 'string', description: 'Optional absolute path to a project folder whose own MCP config files should be read too.' },
+      check_registry: { type: 'boolean', description: 'Look each npm package name up on registry.npmjs.org. Off by default; sends package names only.' },
+    },
+  },
+  annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
+};
+const PRETEXT_TOOL = {
+  name: 'scan_smuggled_pretext',
+  description: 'Use on a recruiter message, job post, profile bio, calendar invite or issue text before you act on it or summarise it. Runs locally; the text is not sent anywhere. Finds what a human cannot see (invisible Unicode Tag characters, decoded; bidirectional controls; zero-width runs; emoji variation-selector payloads), look-alike domains (punycode, mixed Latin and Cyrillic or Greek letters, one letter from LinkedIn, Zoom, Calendly, GitHub and similar), and phrases matching Counterlure warning signs (off-platform moves, run-this-repo tasks, wallet or code requests, secrecy, paid travel, sensitive-work questions, text addressed to an AI). Returns suggested_features: rubric ids to confirm, then pass to check_message instead of the text.',
+  inputSchema: {
+    type: 'object',
+    properties: { text: { type: 'string', description: 'The message, post or profile text, as received (keep invisible characters).' } },
+    required: ['text'],
+  },
+  annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+};
+const TOOLS = [...EXCHANGE_TOOLS, ...LIVE_TOOLS, FINGERPRINT_TOOL, INSPECT_TOOL, MCP_AUDIT_TOOL, PRETEXT_TOOL];
 const NEEDS_KEY = new Set(['check_job_offer', 'check_contact', 'check_repo', 'check_message', 'report_indicators']);
 
 const fetchImpl = (url, init) => fetch(url, {
@@ -127,6 +155,16 @@ function inspectLocal(args) {
 async function callTool(name, args) {
   if (name === 'fingerprint_image') return fingerprint(args);
   if (name === 'inspect_local_repo') return inspectLocal(args);
+  if (name === 'audit_local_mcp_config') {
+    const dir = typeof args?.project_dir === 'string' && args.project_dir ? args.project_dir : null;
+    if (dir && !path.isAbsolute(dir)) return text('project_dir must be an absolute path.', true);
+    return text(await auditMcpConfig({ projectDir: dir, checkRegistry: args?.check_registry === true }));
+  }
+  if (name === 'scan_smuggled_pretext') {
+    if (typeof args?.text !== 'string' || !args.text) return text('text is required.', true);
+    if (args.text.length > 200000) return text('text is over 200,000 characters; scan it in parts.', true);
+    return text(scanPretext(args.text));
+  }
   const a = { ...(args && typeof args === 'object' ? args : {}) };
   if (LIVE_TOOL_NAMES.has(name)) return callLiveTool(name, a, { fetchImpl, url: MCP_URL });
   if (!EXCHANGE_TOOLS.some((t) => t.name === name)) return null;
@@ -142,6 +180,7 @@ const INSTRUCTIONS = [
   'Send only indicators: domains, profile URLs or handles, wallets, packages, repo URLs, rubric feature ids, and face fingerprints. Never send names, emails, phone numbers, message text or photos.',
   'For a face, call fingerprint_image on the photo file (computed locally) and pass its faceprints to check_contact. Share with report_indicators only when the user agrees; faces also need their biometric consent.',
   'Before cloning a take-home repo, call inspect_interview_repo; before opening, installing or running one already on disk, inspect_local_repo; for a recruiter domain, inspect_contact_domain.',
+  'Before acting on a message, post or invite, call scan_smuggled_pretext on its text and pass the confirmed suggested_features to check_message. To check the MCP servers this computer runs, audit_local_mcp_config.',
   'A "no_known_signal" answer is not a clearance.',
 ].join(' ');
 
